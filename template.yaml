@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Resume visitor counter
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 128
+
+Resources:
+  CounterTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+  CounterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: lambda_function.lambda_handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref CounterTable
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:UpdateItem
+                - dynamodb:GetItem
+              Resource: !GetAtt CounterTable.Arn
+      Events:
+        PostVisitor:
+          Type: HttpApi
+          Properties:
+            Path: /visitors
+            Method: POST
+            ApiId: !Ref CounterApi
+        GetVisitor:
+          Type: HttpApi
+          Properties:
+            Path: /visitors
+            Method: GET
+            ApiId: !Ref CounterApi
+  CounterApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - https://lois-aleghe-resume.com
+          - https://www.lois-aleghe-resume.com
+        AllowMethods:
+          - POST
+          - GET
+        AllowHeaders:
+          - content-type
+Outputs:
+  ApiUrl:
+    Description: URL for the visitor counter API
+    Value: !Sub "https://${CounterApi}.execute-api.${AWS::Region}.amazonaws.com/visitors"
