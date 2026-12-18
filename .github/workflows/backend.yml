@@ -1,0 +1,21 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "template.yaml"
+      - "samconfig.toml"
+      - ".github/workflows/backend.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest "moto[dynamodb]" boto3
+      - run: pytest -v
