@@ -9,7 +9,7 @@ Serverless backend for my online resume. It tracks and returns a visitor count, 
 ## API
 
 | Method | Path        | Description                                     |
-|------------------------------------------------------------------------|
+|--------|-------------|-------------------------------------------------|
 | GET    | `/visitors` | Returns the current visitor's count             |
 | POST   | `/visitors` | Increments the vistor's count and return it     |
 
