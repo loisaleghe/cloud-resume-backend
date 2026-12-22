@@ -12,6 +12,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      AWS_DEFAULT_REGION: ca-central-1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
