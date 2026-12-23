@@ -5,7 +5,7 @@ Description: Resume visitor counter
 Globals:
   Function:
     Runtime: python3.12
-    Timeout: 10
+    Timeout: 11
     MemorySize: 128
 
 Resources:
